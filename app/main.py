@@ -57,7 +57,11 @@ async def main() -> None:
     # run the programs
     await run_sequence(
         run_parallel(
-            *(service.send_msg(msg) for msg in wake_up_program)
+            service.send_msg(wake_up_program[0]),
+            run_sequence(
+                service.send_msg(wake_up_program[1]),
+                service.send_msg(wake_up_program[2]),
+            ),
         ),
         run_sequence(
             run_parallel(
