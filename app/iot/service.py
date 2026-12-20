@@ -1,13 +1,22 @@
 import asyncio
 import random
 import string
-from typing import Protocol
+from typing import Any, Awaitable, Protocol
 
 from .message import Message, MessageType
 
 
 def generate_id(length: int = 8) -> str:
     return "".join(random.choices(string.ascii_uppercase, k=length))
+
+
+async def run_sequence(*functions: Awaitable[Any]) -> None:
+    for function in functions:
+        await function
+
+
+async def run_parallel(*functions: Awaitable[Any]) -> None:
+    await asyncio.gather(*functions)
 
 
 # Protocol is very similar to ABC, but uses duck typing
