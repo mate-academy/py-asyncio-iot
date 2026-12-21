@@ -1,4 +1,3 @@
-import asyncio
 import random
 import string
 from typing import Protocol
@@ -20,7 +19,7 @@ class Device(Protocol):
     async def send_message(
         self,
         message_type: MessageType,
-        data: str
+        data: str,
     ) -> None:
         ...
 
@@ -41,13 +40,6 @@ class IOTService:
 
     def get_device(self, device_id: str) -> Device:
         return self.devices[device_id]
-
-    async def run_program(self, program: list[Message]) -> None:
-        print("=====RUNNING PROGRAM======")
-        await asyncio.gather(
-            *[self.send_msg(msg) for msg in program],
-        )
-        print("=====END OF PROGRAM======")
 
     async def send_msg(self, msg: Message) -> None:
         await self.devices[msg.device_id].send_message(msg.msg_type, msg.data)
