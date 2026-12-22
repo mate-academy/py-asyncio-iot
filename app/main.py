@@ -21,13 +21,6 @@ async def main() -> None:
     )
 
     # create a few programs
-    sleep_program = [
-        Message(hue_light_id, MessageType.SWITCH_OFF),
-        Message(speaker_id, MessageType.SWITCH_OFF),
-        Message(toilet_id, MessageType.FLUSH),
-        Message(toilet_id, MessageType.CLEAN),
-    ]
-
     # run the programs
     print("=====RUNNING PROGRAM======")
     await run_parallel(
@@ -44,7 +37,17 @@ async def main() -> None:
         ),
     )
     print("=====END OF PROGRAM======")
-    await service.run_program(sleep_program)
+
+    print("=====RUNNING PROGRAM======")
+    await run_parallel(
+        service.send_msg(Message(hue_light_id, MessageType.SWITCH_OFF)),
+        service.send_msg(Message(speaker_id, MessageType.SWITCH_OFF)),
+        run_sequence(
+            service.send_msg(Message(toilet_id, MessageType.FLUSH)),
+            service.send_msg(Message(toilet_id, MessageType.CLEAN)),
+        ),
+    )
+    print("=====END OF PROGRAM======")
 
 
 if __name__ == "__main__":
