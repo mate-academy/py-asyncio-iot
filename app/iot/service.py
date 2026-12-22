@@ -24,7 +24,6 @@ async def run_parallel(*functions: Awaitable[Any]) -> None:
 # (if it walks like a duck, and quacks like a duck, it's a duck)
 class Device(Protocol):
     async def connect(self) -> None:
-        # Ellipsis - similar to "pass", but sometimes has different meaning
         ...
 
     async def disconnect(self) -> None:
