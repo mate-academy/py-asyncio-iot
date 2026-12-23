@@ -5,4 +5,28 @@
 .DS_Store
 venv/
 .pytest_cache/
-**__pycache__/
+
+# Claude Code (local only; shared settings.json stays committable)
+.claude/worktrees/
+.claude/settings.local.json
+
+# Python bytecode / packaging
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+env/
+
+# Tooling caches and coverage
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment files
+.env.*
+!.env.example
