@@ -1,7 +1,8 @@
 import asyncio
+import functools
 import random
 import string
-from typing import Any, Awaitable, Protocol
+from typing import Any, Awaitable, Callable, Protocol
 
 from .message import Message, MessageType
 
@@ -17,6 +18,18 @@ async def run_sequence(*functions: Awaitable[Any]) -> None:
 
 async def run_parallel(*functions: Awaitable[Any]) -> None:
     await asyncio.gather(*functions)
+
+
+def log_program(
+    program: Callable[..., Awaitable[None]]
+) -> Callable[..., Awaitable[None]]:
+    @functools.wraps(program)
+    async def wrapper(*args: Any, **kwargs: Any) -> None:
+        print("=====RUNNING PROGRAM======")
+        await program(*args, **kwargs)
+        print("=====END OF PROGRAM======")
+
+    return wrapper
 
 
 # Protocol is very similar to ABC, but uses duck typing
@@ -52,3 +65,32 @@ class IOTService:
 
     async def send_msg(self, msg: Message) -> None:
         await self.devices[msg.device_id].send_message(msg.msg_type, msg.data)
+
+    @log_program
+    async def wake_up(self, hue_light_id: str, speaker_id: str) -> None:
+        await run_parallel(
+            self.send_msg(Message(hue_light_id, MessageType.SWITCH_ON)),
+            run_sequence(
+                self.send_msg(Message(speaker_id, MessageType.SWITCH_ON)),
+                self.send_msg(
+                    Message(
+                        speaker_id,
+                        MessageType.PLAY_SONG,
+                        "Rick Astley - Never Gonna Give You Up",
+                    )
+                ),
+            ),
+        )
+
+    @log_program
+    async def sleep(
+        self, hue_light_id: str, speaker_id: str, toilet_id: str
+    ) -> None:
+        await run_parallel(
+            self.send_msg(Message(hue_light_id, MessageType.SWITCH_OFF)),
+            self.send_msg(Message(speaker_id, MessageType.SWITCH_OFF)),
+            run_sequence(
+                self.send_msg(Message(toilet_id, MessageType.FLUSH)),
+                self.send_msg(Message(toilet_id, MessageType.CLEAN)),
+            ),
+        )

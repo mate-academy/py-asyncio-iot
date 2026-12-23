@@ -2,8 +2,7 @@ import asyncio
 import time
 
 from iot.devices import HueLightDevice, SmartSpeakerDevice, SmartToiletDevice
-from iot.message import Message, MessageType
-from iot.service import IOTService, run_parallel, run_sequence
+from iot.service import IOTService
 
 
 async def main() -> None:
@@ -18,32 +17,8 @@ async def main() -> None:
         service.register_device(toilet),
     )
 
-    print("=====RUNNING PROGRAM======")
-    await run_parallel(
-        service.send_msg(Message(hue_light_id, MessageType.SWITCH_ON)),
-        run_sequence(
-            service.send_msg(Message(speaker_id, MessageType.SWITCH_ON)),
-            service.send_msg(
-                Message(
-                    speaker_id,
-                    MessageType.PLAY_SONG,
-                    "Rick Astley - Never Gonna Give You Up",
-                )
-            ),
-        ),
-    )
-    print("=====END OF PROGRAM======")
-
-    print("=====RUNNING PROGRAM======")
-    await run_parallel(
-        service.send_msg(Message(hue_light_id, MessageType.SWITCH_OFF)),
-        service.send_msg(Message(speaker_id, MessageType.SWITCH_OFF)),
-        run_sequence(
-            service.send_msg(Message(toilet_id, MessageType.FLUSH)),
-            service.send_msg(Message(toilet_id, MessageType.CLEAN)),
-        ),
-    )
-    print("=====END OF PROGRAM======")
+    await service.wake_up(hue_light_id, speaker_id)
+    await service.sleep(hue_light_id, speaker_id, toilet_id)
 
 
 if __name__ == "__main__":
