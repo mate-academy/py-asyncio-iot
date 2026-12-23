@@ -56,6 +56,11 @@ class IOTService:
         self.devices[device_id] = device
         return device_id
 
+    async def register_devices(self, *devices: Device) -> list[str]:
+        return await asyncio.gather(
+            *(self.register_device(device) for device in devices)
+        )
+
     async def unregister_device(self, device_id: str) -> None:
         await self.devices[device_id].disconnect()
         del self.devices[device_id]

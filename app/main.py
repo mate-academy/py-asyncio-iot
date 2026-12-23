@@ -11,10 +11,8 @@ async def main() -> None:
     hue_light = HueLightDevice()
     speaker = SmartSpeakerDevice()
     toilet = SmartToiletDevice()
-    hue_light_id, speaker_id, toilet_id = await asyncio.gather(
-        service.register_device(hue_light),
-        service.register_device(speaker),
-        service.register_device(toilet),
+    hue_light_id, speaker_id, toilet_id = await service.register_devices(
+        hue_light, speaker, toilet
     )
 
     await service.wake_up(hue_light_id, speaker_id)
